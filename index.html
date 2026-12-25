@@ -578,22 +578,73 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 
         // ดัชนีค้นหา: แปลงข้อความครั้งเดียวตอนโหลด ไม่ต้องแปลงใหม่ทุกครั้งที่พิมพ์
         let searchIndex = [];
+        const foldMarks = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // Rô-yâ = roya
         function buildSearchIndex() {
-            searchIndex = database.map(item => ({ item, word: normalizeSearchText(item.word), meaning: normalizeSearchText(item.meaning) }));
+            searchIndex = database.map(item => {
+                const word = normalizeSearchText(item.word);
+                return { item, word, plain: foldMarks(word), meaning: normalizeSearchText(item.meaning), text: String(item.meaning ?? '').toLowerCase(), cuts: null };
+            });
+            warmUpCuts(searchIndex);
         }
 
-        // เรียงผล: ตรงเป๊ะ → ขึ้นต้นด้วย → มีคำนั้นอยู่ → เจอในความหมาย
-        function searchWords(query) {
-            const q = normalizeSearchText(query);
-            const exact = [], starts = [], inWord = [], inMeaning = [];
-            for (let i = 0; i < searchIndex.length; i++) {
-                const e = searchIndex[i], at = e.word.indexOf(q);
-                if (at === 0) (e.word.length === q.length ? exact : starts).push(e.item);
-                else if (e.meaning === q) exact.push(e.item);
-                else if (at > 0) inWord.push(e.item);
-                else if (e.meaning.includes(q)) inMeaning.push(e.item);
+        // ตัดคำไทย เพื่อให้รู้ว่า "รัก" ใน "รักษา" ไม่ใช่คำว่า "รัก"
+        const segmenter = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+        function wordCuts(e) {
+            if (!e.cuts) {
+                e.cuts = new Set([e.text.length]);
+                for (const part of segmenter.segment(e.text)) e.cuts.add(part.index);
             }
-            return exact.concat(starts, inWord, inMeaning);
+            return e.cuts;
+        }
+        // ตำแหน่งแรกที่คำค้นปรากฏแบบ "เป็นคำ" (-1 = เป็นแค่ส่วนหนึ่งของคำอื่น)
+        function wholeWordAt(e, q) {
+            for (let at = e.text.indexOf(q); at >= 0; at = e.text.indexOf(q, at + 1)) {
+                if (!segmenter) return at;
+                const cuts = wordCuts(e);
+                if (!cuts.has(at + q.length)) continue;
+                // ตัวตัดคำมักรวม "ที่รัก" "ความรัก" "คนรัก" เป็นคำเดียว จึงนับคำนำหน้าเหล่านี้ด้วย
+                if (cuts.has(at) || ['ความ', 'การ', 'ที่', 'คน', 'น่า'].some(p => e.text.startsWith(p, at - p.length) && cuts.has(at - p.length))) return at;
+            }
+            return -1;
+        }
+
+        // ตัดคำเตรียมไว้ตอนเครื่องว่าง การค้นครั้งแรกจะได้ไม่สะดุด
+        function warmUpCuts(index, i = 0) {
+            if (!segmenter || index !== searchIndex) return;
+            const stop = performance.now() + 8;
+            while (i < index.length && performance.now() < stop) wordCuts(index[i++]);
+            if (i < index.length) setTimeout(() => warmUpCuts(index, i), 30);
+        }
+
+        // ผลหลัก (main) เรียงตามความตรง · ผลรอง (partial) คือเจอแค่ตัวอักษรปนในคำอื่น
+        function searchWords(query) {
+            const q = normalizeSearchText(query), plainQ = foldMarks(q);
+            const raw = String(query).trim().toLowerCase();
+            const synonyms = new Set([raw, 'ความ' + raw, 'การ' + raw]);
+            const hits = [], partial = [];
+            for (const e of searchIndex) {
+                let rank = -1, pos = 0;
+                if (e.word === q) rank = 0;
+                else if (e.plain === plainQ) rank = 1;
+                else if (e.plain.startsWith(plainQ)) rank = 4;
+                const inMeaning = e.meaning.includes(q);
+                if (inMeaning && (rank < 0 || rank > 2)) {
+                    const at = wholeWordAt(e, raw);
+                    if (at >= 0) {
+                        // ตัดอักษรย่อชนิดคำ (น. ก. ว.) แล้วดูว่ามีวลีไหนตรงกับคำค้นพอดี
+                        const senses = e.text.replace(/^\s*(\([^)]*\)\s*)?([ก-ฮ]{1,3}\.\s*)?/, '').split(/[,;\/()\s]+|\.(?=\s|$)/).filter(Boolean);
+                        const i = senses.findIndex(x => synonyms.has(x));
+                        // 2 = ความหมายคือคำนี้เลย, 3 = มีคำนี้เป็นวลีเดี่ยว, 5 = มีคำนี้ในคำอธิบาย
+                        const found = i === 0 ? 2 : i > 0 ? 3 : 5;
+                        if (rank < 0 || found < rank) { rank = found; pos = at; }
+                    }
+                }
+                if (rank >= 0) hits.push({ item: e.item, rank, pos, len: e.text.length });
+                else if (inMeaning || e.plain.includes(plainQ)) partial.push(e.item);
+            }
+            // อันดับเท่ากัน: เจอคำค้นต้นประโยคกว่า และคำอธิบายสั้นกว่า ขึ้นก่อน
+            hits.sort((a, b) => a.rank - b.rank || a.pos - b.pos || a.len - b.len);
+            return { main: hits.map(h => h.item), partial };
         }
 
         function debounce(fn, ms) {
@@ -603,29 +654,33 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 
         // วาดทีละชุด แล้วต่อเพิ่มเองเมื่อเลื่อนใกล้ถึงท้ายรายการ
         const listObservers = new WeakMap();
-        function renderChunked(container, items, makeRow, size = 40) {
+        function renderChunked(container, items, makeRow, extra = [], size = 40) {
             const old = listObservers.get(container); if (old) old.disconnect();
             container.innerHTML = '';
-            let shown = 0, observer = null;
+            let shown = 0;
+            const style = 'display:block;width:100%;padding:14px;border:0;background:transparent;color:inherit;font:inherit;opacity:.6;cursor:pointer';
             const more = document.createElement('button');
-            more.type = 'button'; more.textContent = 'แสดงเพิ่ม';
-            more.style.cssText = 'display:block;width:100%;padding:14px;border:0;background:transparent;color:inherit;font:inherit;opacity:.6;cursor:pointer';
+            more.type = 'button'; more.textContent = 'แสดงเพิ่ม'; more.style.cssText = style;
+            const related = document.createElement('button');
+            related.type = 'button'; related.className = 'related-btn'; related.style.cssText = style;
+            related.textContent = `ดูคำที่มีตัวอักษรนี้ปนอยู่ (${extra.length})`;
             const add = () => {
                 const frag = document.createDocumentFragment();
                 const end = Math.min(shown + size, items.length);
                 while (shown < end) frag.appendChild(makeRow(items[shown++]));
-                more.remove(); container.appendChild(frag);
+                more.remove(); related.remove(); container.appendChild(frag);
                 if (shown < items.length) {
                     container.appendChild(more);
                     if (observer) { observer.unobserve(more); observer.observe(more); }
-                } else if (observer) observer.disconnect();
+                } else if (extra.length) container.appendChild(related);
             };
+            const observer = 'IntersectionObserver' in window
+                ? new IntersectionObserver(en => { if (more.isConnected && en.some(x => x.isIntersecting)) add(); }, { rootMargin: '600px' })
+                : null;
+            if (observer) listObservers.set(container, observer);
             more.addEventListener('click', add);
+            related.addEventListener('click', () => { items = items.concat(extra); extra = []; add(); });
             add();
-            if (shown < items.length && 'IntersectionObserver' in window) {
-                observer = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) add(); }, { rootMargin: '600px' });
-                observer.observe(more); listObservers.set(container, observer);
-            }
         }
 
         function makeWordCard(item) {
@@ -639,10 +694,14 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 
         function renderResults(query) {
             const container = document.getElementById('resultsArea');
-            const filtered = normalizeSearchText(query) === '' ? database.slice(-5).reverse() : searchWords(query);
-            document.getElementById('resultCount').innerText = filtered.length;
-            renderChunked(container, filtered, makeWordCard);
-            if (!filtered.length) {
+            let main, partial = [];
+            if (normalizeSearchText(query) === '') main = database.slice(-5).reverse();
+            else ({ main, partial } = searchWords(query));
+            // ไม่มีผลหลักเลย (เช่น ยังพิมพ์ไม่จบคำ) ให้แสดงผลรองทันที
+            if (!main.length) { main = partial; partial = []; }
+            document.getElementById('resultCount').innerText = main.length;
+            renderChunked(container, main, makeWordCard, partial);
+            if (!main.length) {
                 container.innerHTML = '<div class="empty-state"><div class="empty-icon">⌕</div><div class="empty-title">ไม่พบคำศัพท์</div><div class="empty-text">ลองค้นหาด้วยคำอื่น</div></div>';
             }
         }
@@ -797,7 +856,9 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 
         function renderAdminWords() {
             const q=document.getElementById('adminSearch').value;
-            const items=normalizeSearchText(q)===''?database.slice().reverse():searchWords(q);
+            let items;
+            if (normalizeSearchText(q)==='') items=database.slice().reverse();
+            else { const found=searchWords(q); items=found.main.concat(found.partial); }
             renderChunked(document.getElementById('adminWordList'), items, makeAdminRow);
         }
 
