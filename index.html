@@ -405,7 +405,7 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 <footer class="footer"><div>ข้อมูลการสงวนลิขสิทธิ์</div><div><strong>© 2026 Thanakun (https_filmmmmmmmmmmmm)</strong> สงวนลิขสิทธิ์ทุกประการ</div><span id="versionText" class="version">Ver.00.000.2026</span></footer>
 </div>
 
-<div id="adminApp" class="admin-screen hidden"><div class="admin-wrap"><div class="admin-top"><div class="admin-heading"><div class="admin-heading-icon">⌘</div><div><h1>ระบบควบคุม</h1><p>จัดการข้อมูลพจนานุกรม</p></div></div><button id="adminExitBtn" class="admin-exit" type="button">ออก</button></div><div id="adminTabs" class="admin-tabs"><button data-tab="add" class="active" type="button" onclick="switchAdminTab('add',this)">เพิ่มคำศัพท์</button><button data-tab="manage" type="button" onclick="switchAdminTab('manage',this)">จัดการคำศัพท์</button><button data-tab="settings" type="button" onclick="switchAdminTab('settings',this)">ตั้งค่าระบบ</button></div><div id="tab-add" class="admin-tab"><div class="admin-panel"><h2>เพิ่มคำศัพท์</h2><div class="admin-help"><b>รูปแบบ:</b><br>[คำ]<br>[ประเภทคำ] ความหมาย<br>.</div><textarea id="bulkInput" class="admin-textarea" placeholder="[สวัสดี]&#10;[ก] การทักทายกัน&#10;."></textarea><button class="admin-action" onclick="processBulkAdd()">บันทึกข้อมูล</button></div></div><div id="tab-manage" class="admin-tab hidden"><div class="admin-panel"><h2>จัดการคำศัพท์</h2><input id="adminSearch" class="admin-input" type="search" placeholder="ค้นหาคำศัพท์..." oninput="renderAdminWords()"><div id="adminWordList" class="admin-list"></div></div></div><div id="tab-settings" class="admin-tab hidden"><div class="admin-panel"><h2>ตั้งค่าระบบ</h2><div class="setting-row"><div><div class="setting-label">เปิดใช้งานหน้าผู้ใช้</div><div class="setting-note">กำหนดสถานะการให้บริการ</div></div><input type="checkbox" id="sysToggle" class="switch" onchange="toggleSystemStatus()"></div><textarea id="announceText" class="admin-textarea" style="min-height:120px" placeholder="ข้อความแจ้งเตือน"></textarea><input id="announceTime" class="admin-input" style="margin-top:8px" placeholder="เวลาแจ้งเตือน"><button class="admin-action" onclick="saveSettings()">บันทึกการตั้งค่า</button></div></div><div class="admin-footer">ระบบควบคุมพจนานุกรม</div></div></div>
+<div id="adminApp" class="admin-screen hidden"><div class="admin-wrap"><div class="admin-top"><div class="admin-heading"><div class="admin-heading-icon">⌘</div><div><h1>ระบบควบคุม</h1><p>จัดการข้อมูลพจนานุกรม</p></div></div><button id="adminExitBtn" class="admin-exit" type="button">ออก</button></div><div id="adminTabs" class="admin-tabs"><button data-tab="add" class="active" type="button" onclick="switchAdminTab('add',this)">เพิ่มคำศัพท์</button><button data-tab="manage" type="button" onclick="switchAdminTab('manage',this)">จัดการคำศัพท์</button><button data-tab="settings" type="button" onclick="switchAdminTab('settings',this)">ตั้งค่าระบบ</button></div><div id="tab-add" class="admin-tab"><div class="admin-panel"><h2>เพิ่มคำศัพท์</h2><div class="admin-help"><b>รูปแบบ:</b><br>[คำ]<br>[ประเภทคำ] ความหมาย<br>.</div><textarea id="bulkInput" class="admin-textarea" placeholder="[สวัสดี]&#10;[ก] การทักทายกัน&#10;."></textarea><button class="admin-action" onclick="processBulkAdd()">บันทึกข้อมูล</button></div></div><div id="tab-manage" class="admin-tab hidden"><div class="admin-panel"><h2>จัดการคำศัพท์</h2><input id="adminSearch" class="admin-input" type="search" placeholder="ค้นหาคำศัพท์..." oninput="onAdminSearch()"><div id="adminWordList" class="admin-list"></div></div></div><div id="tab-settings" class="admin-tab hidden"><div class="admin-panel"><h2>ตั้งค่าระบบ</h2><div class="setting-row"><div><div class="setting-label">เปิดใช้งานหน้าผู้ใช้</div><div class="setting-note">กำหนดสถานะการให้บริการ</div></div><input type="checkbox" id="sysToggle" class="switch" onchange="toggleSystemStatus()"></div><textarea id="announceText" class="admin-textarea" style="min-height:120px" placeholder="ข้อความแจ้งเตือน"></textarea><input id="announceTime" class="admin-input" style="margin-top:8px" placeholder="เวลาแจ้งเตือน"><button class="admin-action" onclick="saveSettings()">บันทึกการตั้งค่า</button></div></div><div class="admin-footer">ระบบควบคุมพจนานุกรม</div></div></div>
 
 <div id="passwordModal" class="overlay hidden"><div class="dialog"><div class="dialog-title">เข้าสู่ระบบควบคุม</div><div class="dialog-text">กรอกรหัสผ่านเพื่อดำเนินการต่อ</div><input id="adminPasswordInput" class="dialog-input" type="password" autocomplete="off" placeholder="รหัสผ่าน"><div class="dialog-actions"><button id="passwordCancelBtn" class="dialog-btn muted" type="button">ยกเลิก</button><button id="passwordSubmitBtn" class="dialog-btn dark" type="button">เข้าสู่ระบบ</button></div></div></div>
 <div id="noticeModal" class="overlay hidden"><div class="dialog"><div id="noticeTitle" class="dialog-title">แจ้งเตือน</div><div id="noticeMessage" class="dialog-text"></div><div class="dialog-actions"><button id="noticeCloseBtn" class="dialog-btn dark" type="button">ตกลง</button></div></div></div>
@@ -425,14 +425,20 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
         }
 
         async function loadAllWords() {
-            const size = 1000; let all = [];
-            for (let from = 0; ; from += size) {
+            // โหลดทีละ 6 หน้าพร้อมกัน (เดิมโหลดต่อคิวทีละหน้า)
+            const size = 1000, parallel = 6; let all = [];
+            const page = async from => {
                 const { data, error } = await sb.from('words').select('id,word,type,meaning').order('seq', { ascending: true }).range(from, from + size - 1);
                 if (error) throw error;
-                all = all.concat(data);
-                if (data.length < size) break;
+                return data;
+            };
+            for (let from = 0; ; from += size * parallel) {
+                const pages = await Promise.all(Array.from({ length: parallel }, (_, i) => page(from + i * size)));
+                for (const data of pages) {
+                    for (const row of data) all.push(row);
+                    if (data.length < size) return all;
+                }
             }
-            return all;
         }
 
         // State variables
@@ -460,6 +466,7 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
                 const cfg = {};
                 (setRes.data || []).forEach(r => cfg[r.key] = r.value);
                 database = words;
+                buildSearchIndex();
                 systemConfig = cfg;
 
                 checkSystemStatus();
@@ -519,7 +526,7 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 
         function setupEventListeners() {
             const searchInput = document.getElementById('searchInput');
-            searchInput.addEventListener('input', (e) => renderResults(e.target.value));
+            searchInput.addEventListener('input', debounce(() => renderResults(searchInput.value), 120));
 
             const toggleBtn = document.getElementById('toggleLangBtn');
             toggleBtn.addEventListener('click', () => {
@@ -569,25 +576,75 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
                 .replace(/\s+/g, '');
         }
 
+        // ดัชนีค้นหา: แปลงข้อความครั้งเดียวตอนโหลด ไม่ต้องแปลงใหม่ทุกครั้งที่พิมพ์
+        let searchIndex = [];
+        function buildSearchIndex() {
+            searchIndex = database.map(item => ({ item, word: normalizeSearchText(item.word), meaning: normalizeSearchText(item.meaning) }));
+        }
+
+        // เรียงผล: ตรงเป๊ะ → ขึ้นต้นด้วย → มีคำนั้นอยู่ → เจอในความหมาย
+        function searchWords(query) {
+            const q = normalizeSearchText(query);
+            const exact = [], starts = [], inWord = [], inMeaning = [];
+            for (let i = 0; i < searchIndex.length; i++) {
+                const e = searchIndex[i], at = e.word.indexOf(q);
+                if (at === 0) (e.word.length === q.length ? exact : starts).push(e.item);
+                else if (e.meaning === q) exact.push(e.item);
+                else if (at > 0) inWord.push(e.item);
+                else if (e.meaning.includes(q)) inMeaning.push(e.item);
+            }
+            return exact.concat(starts, inWord, inMeaning);
+        }
+
+        function debounce(fn, ms) {
+            let timer;
+            return () => { clearTimeout(timer); timer = setTimeout(fn, ms); };
+        }
+
+        // วาดทีละชุด แล้วต่อเพิ่มเองเมื่อเลื่อนใกล้ถึงท้ายรายการ
+        const listObservers = new WeakMap();
+        function renderChunked(container, items, makeRow, size = 40) {
+            const old = listObservers.get(container); if (old) old.disconnect();
+            container.innerHTML = '';
+            let shown = 0, observer = null;
+            const more = document.createElement('button');
+            more.type = 'button'; more.textContent = 'แสดงเพิ่ม';
+            more.style.cssText = 'display:block;width:100%;padding:14px;border:0;background:transparent;color:inherit;font:inherit;opacity:.6;cursor:pointer';
+            const add = () => {
+                const frag = document.createDocumentFragment();
+                const end = Math.min(shown + size, items.length);
+                while (shown < end) frag.appendChild(makeRow(items[shown++]));
+                more.remove(); container.appendChild(frag);
+                if (shown < items.length) {
+                    container.appendChild(more);
+                    if (observer) { observer.unobserve(more); observer.observe(more); }
+                } else if (observer) observer.disconnect();
+            };
+            more.addEventListener('click', add);
+            add();
+            if (shown < items.length && 'IntersectionObserver' in window) {
+                observer = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) add(); }, { rootMargin: '600px' });
+                observer.observe(more); listObservers.set(container, observer);
+            }
+        }
+
+        function makeWordCard(item) {
+            const card=document.createElement('button'); card.type='button'; card.className='word-card'; card.addEventListener('click',()=>openReader(item));
+            const special=document.createElement('div'); special.className='word-special'+(zarephiaFontAvailable?'':' font-fallback'); special.textContent=String(item.word).replace(/[-\u2010\u2011]/g,'');
+            const normal=document.createElement('div'); normal.className='word-normal'; normal.textContent=item.word;
+            const meaning=document.createElement('div'); meaning.className='word-meaning'; meaning.textContent=`(${item.type}) ${item.meaning}`;
+            const arrow=document.createElement('div'); arrow.className='word-arrow'; arrow.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>';
+            card.append(special,normal,meaning,arrow); return card;
+        }
+
         function renderResults(query) {
             const container = document.getElementById('resultsArea');
-            container.innerHTML = '';
-            let filtered = [];
-            if (query.trim() === '') filtered = database.slice().reverse().slice(0, 5);
-            else { const q = normalizeSearchText(query); filtered = database.filter(item => normalizeSearchText(item.word).includes(q) || normalizeSearchText(item.meaning).includes(q)); }
+            const filtered = normalizeSearchText(query) === '' ? database.slice(-5).reverse() : searchWords(query);
             document.getElementById('resultCount').innerText = filtered.length;
+            renderChunked(container, filtered, makeWordCard);
             if (!filtered.length) {
                 container.innerHTML = '<div class="empty-state"><div class="empty-icon">⌕</div><div class="empty-title">ไม่พบคำศัพท์</div><div class="empty-text">ลองค้นหาด้วยคำอื่น</div></div>';
-                return;
             }
-            filtered.forEach(item => {
-                const card=document.createElement('button'); card.type='button'; card.className='word-card'; card.addEventListener('click',()=>openReader(item));
-                const special=document.createElement('div'); special.className='word-special'+(zarephiaFontAvailable?'':' font-fallback'); special.textContent=String(item.word).replace(/[-\u2010\u2011]/g,'');
-                const normal=document.createElement('div'); normal.className='word-normal'; normal.textContent=item.word;
-                const meaning=document.createElement('div'); meaning.className='word-meaning'; meaning.textContent=`(${item.type}) ${item.meaning}`;
-                const arrow=document.createElement('div'); arrow.className='word-arrow'; arrow.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>';
-                card.append(special,normal,meaning,arrow); container.appendChild(card);
-            });
         }
 
         function openReader(item) {
@@ -728,16 +785,20 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
             document.getElementById('loader').style.display = 'none';
         }
 
+        function makeAdminRow(item) {
+            const div=document.createElement('div'); div.className='admin-word';
+            const main=document.createElement('div'); main.className='admin-word-main';
+            const title=document.createElement('div'); title.className='admin-word-title'; title.textContent=item.word;
+            const meta=document.createElement('div'); meta.className='admin-word-meta'; meta.textContent=`(${item.type}) ${item.meaning}`; main.append(title,meta);
+            const btn=document.createElement('button'); btn.className='delete-btn'; btn.type='button'; btn.textContent='ลบ'; btn.onclick=()=>deleteWord(item.id); div.append(main,btn); return div;
+        }
+
+        const onAdminSearch = debounce(() => renderAdminWords(), 120);
+
         function renderAdminWords() {
-            const container=document.getElementById('adminWordList'); const q=document.getElementById('adminSearch').value.toLowerCase(); container.innerHTML='';
-            const items=database.filter(w=>normalizeSearchText(w.word).includes(q)||normalizeSearchText(w.meaning).includes(q));
-            items.slice().reverse().forEach(item=>{
-                const div=document.createElement('div'); div.className='admin-word';
-                const main=document.createElement('div'); main.className='admin-word-main';
-                const title=document.createElement('div'); title.className='admin-word-title'; title.textContent=item.word;
-                const meta=document.createElement('div'); meta.className='admin-word-meta'; meta.textContent=`(${item.type}) ${item.meaning}`; main.append(title,meta);
-                const btn=document.createElement('button'); btn.className='delete-btn'; btn.type='button'; btn.textContent='ลบ'; btn.onclick=()=>deleteWord(item.id); div.append(main,btn); container.appendChild(div);
-            });
+            const q=document.getElementById('adminSearch').value;
+            const items=normalizeSearchText(q)===''?database.slice().reverse():searchWords(q);
+            renderChunked(document.getElementById('adminWordList'), items, makeAdminRow);
         }
 
         function deleteWord(id) { askConfirm('ยืนยันการลบคำศัพท์นี้?', () => performDeleteWord(id)); }
