@@ -450,38 +450,71 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
         let logoClickCount = 0;
         let lastClickTime = 0;
 
+        // ===== ออฟไลน์: เก็บคำศัพท์ทั้งหมดไว้ในเครื่อง (IndexedDB) =====
+        function openStore() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('zarephia-offline', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('kv');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function storeRun(mode, run) {
+            try {
+                const db = await openStore();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction('kv', mode), req = run(tx.objectStore('kv'));
+                    tx.oncomplete = () => { db.close(); resolve(req.result); };
+                    tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
+                });
+            } catch (e) { console.warn('offline store', e); return undefined; }
+        }
+
+        let localData = null; // { words, cfg }
+        function showData(words, cfg) {
+            if (words !== database) { database = words; buildSearchIndex(); }
+            systemConfig = cfg;
+            checkSystemStatus();
+            updateUI();
+        }
+        function hideLoader() {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 500);
+        }
+
         async function fetchData() {
             try {
-                if(!sb) {
-                    alert('กรุณาตั้งค่า SUPABASE_URL และ SUPABASE_ANON_KEY ในโค้ดก่อนใช้งาน');
-                    document.getElementById('loader').style.display = 'none';
-                    return;
+                // 1) เปิดจากข้อมูลในเครื่องก่อน ใช้ได้ทันทีแม้ไม่มีเน็ต
+                if (!localData) {
+                    localData = await storeRun('readonly', st => st.get('data')) || null;
+                    if (localData) { showData(localData.words, localData.cfg); hideLoader(); }
                 }
+                if (!sb) return;
 
-                const [words, setRes] = await Promise.all([
-                    loadAllWords(),
-                    sb.from('settings').select('key,value')
+                // 2) มีเน็ตค่อยเช็กว่าข้อมูลเปลี่ยนไหม เปลี่ยนจึงโหลดใหม่
+                const [setRes, countRes] = await Promise.all([
+                    sb.from('settings').select('key,value'),
+                    sb.from('words').select('id', { count: 'exact', head: true })
                 ]);
                 if (setRes.error) throw setRes.error;
+                if (countRes.error) throw countRes.error;
                 const cfg = {};
                 (setRes.data || []).forEach(r => cfg[r.key] = r.value);
-                database = words;
-                buildSearchIndex();
-                systemConfig = cfg;
-
-                checkSystemStatus();
-                updateUI();
+                const same = localData && localData.words.length === countRes.count && localData.cfg.LastUpdate === cfg.LastUpdate;
+                const words = same ? localData.words : await loadAllWords();
+                localData = { words, cfg };
+                showData(words, cfg);
+                await storeRun('readwrite', st => st.put(localData, 'data'));
+                if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
             } catch (err) {
-                console.error("Failed to load data", err);
-                // ไม่แจ้ง alert รบกวนผู้ใช้ ปล่อยให้โหลดหน้าว่างๆ ไป
+                console.warn('Failed to load data', err);
+                // ออฟไลน์: ใช้ข้อมูลในเครื่องต่อไป
             } finally {
-                // Hide loader
-                setTimeout(() => {
-                    document.getElementById('loader').style.opacity = '0';
-                    setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
-                }, 500);
+                hideLoader();
             }
         }
+        window.addEventListener('online', () => fetchData());
 
         function checkSystemStatus() {
             // ระบบปิด = มีการตั้งสถานะไว้และไม่ใช่ Online → แสดงประกาศเต็มหน้าจอและล็อกหน้าผู้ใช้ทั้งหมด (รวมโลโก้/ทางเข้าแอดมิน)
@@ -1215,7 +1248,7 @@ function degrade(){
   if('serviceWorker' in navigator && location.protocol !== 'file:'){
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'})
-        .then(function(reg){ try{reg.update();}catch(e){} })
+        .then(function(reg){ reg.update().catch(function(){}); })
         .catch(function(err){ console.warn('PWA service worker registration failed:', err); });
     });
   }
