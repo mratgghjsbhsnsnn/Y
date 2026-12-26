@@ -1,25 +1,51 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>แปลภาษาซาเรเฟีย</title><link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--fg:#111;--dim:#6e6e73;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--dim:#98989d}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
-main{max-width:640px;margin:auto}a,button{color:inherit;font:inherit}
-.card{background:var(--card);border-radius:22px;padding:16px;margin-top:12px}
-textarea{width:100%;min-height:110px;border:0;outline:0;background:transparent;color:inherit;font:20px/1.5 inherit;resize:vertical}
-button{border:0;background:var(--card);border-radius:99px;padding:10px 18px}
-#out{font-size:22px;min-height:66px;white-space:pre-wrap}small{color:var(--dim)}
+@font-face{font-family:Zaan;src:url(./zarephia.woff2) format("woff2");font-display:swap}
+:root{--font:"Google Sans","IBM Plex Sans Thai",system-ui,sans-serif;--ink:#0d1122;--dim:#48516a}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 var(--font);padding:calc(12px + env(safe-area-inset-top)) 14px 40px}
+main{max-width:640px;margin:auto}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.65),rgba(255,255,255,.18));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(13,17,34,.08),0 0 0 .5px rgba(13,17,34,.12),0 10px 30px rgba(13,17,34,.1)}
+header{display:flex;align-items:center;gap:12px;padding:10px;border-radius:34px;font-weight:700}
+a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+button,.round{border:0;border-radius:99px;min-width:48px;height:48px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+button:active{transform:scale(.92)}
+.langs{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:8px;border-radius:32px}
+.langs span{flex:1;text-align:center;font-weight:600}
+.card{margin-top:14px;padding:18px;border-radius:30px}
+textarea{width:100%;min-height:110px;border:0;outline:0;background:transparent;color:inherit;font:24px/1.5 var(--font);resize:vertical}
+#out{font-size:26px;min-height:44px;overflow-wrap:anywhere}
+.script{font-family:Zaan;font-size:28px}
+.ipa{color:var(--dim);font-size:17px;min-height:26px}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px}
+small{color:var(--dim);flex:1}
 </style></head><body><main>
-<a href="./">‹ พจนานุกรม</a>
-<h2>แปลภาษา</h2>
-<button id="dir" type="button">ไทย → ซาน ⇆</button>
-<div class="card"><textarea id="in" maxlength="300" placeholder="พิมพ์ข้อความ..."></textarea></div>
-<div class="card"><div id="out"></div><small id="info">กำลังเตรียม...</small></div>
-<p><button id="copy" type="button">คัดลอก</button> <button id="ai" type="button">ให้ AI แปล</button></p>
+<header class="glass"><a class="round glass" href="./" aria-label="กลับ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>แปลภาษาซาเรเฟีย</header>
+<div class="langs glass"><span id="from">ไทย</span><button id="dir" class="glass" type="button" aria-label="สลับภาษา"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button><span id="to">ซาน</span></div>
+<section class="card glass"><textarea id="in" maxlength="300" placeholder="พิมพ์ข้อความ"></textarea><div class="ipa" id="ipaIn"></div>
+<div class="row"><button id="sayIn" class="glass" type="button" aria-label="ฟังต้นฉบับ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM15.500 8.500a5 5 0 010 7M18.500 5.500a9 9 0 010 13"/></svg></button><small></small><button id="ai" class="glass" type="button">แปล</button></div></section>
+<section class="card glass"><div id="out"></div><div class="script" id="script"></div><div class="ipa" id="ipaOut"></div>
+<div class="row"><button id="sayOut" class="glass" type="button" aria-label="ฟังคำแปล"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM15.500 8.500a5 5 0 010 7M18.500 5.500a9 9 0 010 13"/></svg></button><small id="info">กำลังเตรียม...</small><button id="copy" class="glass" type="button">คัดลอก</button></div></section>
 </main>
 <script src="./translator.js"></script>
 <script>
+// คำอ่านสากล (IPA) ตามตารางเสียงในหนังสือหลักภาษา
+const IPA = { th:'θ', dh:'ð', ll:'ɬ', a:'a', b:'b', c:'t͡s', d:'d', e:'e', f:'f', g:'ɡ', h:'h', i:'i', j:'j', k:'kʰ', l:'l', m:'m', n:'n', o:'o', p:'pʰ', q:'q', r:'ʁ', 'ř':'r', s:'s', 'š':'ʂ', t:'tʰ', u:'u', v:'v', w:'w', x:'χ', y:'ɯ', z:'z', 'ž':'ʐ', 'ä':'æ', 'ö':'ø', 'ü':'y', 'â':'ã', 'ê':'ẽ', 'î':'ĩ', 'ô':'õ', 'û':'ũ' };
+// ปรับตัวสะกดให้เสียงอิตาลีอ่านได้ใกล้ที่สุด
+const IT = { th:'t', dh:'d', ll:'l', c:'z', 'š':'sci', 'ž':'gi', j:'i', k:'c', q:'c', x:'c', 'ř':'rr', w:'u', y:'u', 'ä':'e', 'ö':'eu', 'ü':'iu', 'â':'a', 'ê':'e', 'î':'i', 'ô':'o', 'û':'u' };
+const convert = (text, map) => text.normalize('NFC').toLowerCase().replace(/th|dh|ll|./g, c => map[c] ?? c);
+const ipa = text => text.trim() ? '/' + text.trim().split(/\s+/).map(w => w[0] === '[' ? w : 'ˈ' + convert(w.replace(/-/g, '.'), IPA)).join(' ') + '/' : '';
+function speak(text, zaan) {
+  if (!text.trim() || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(zaan ? convert(text.replace(/-/g, ''), IT) : text);
+  u.lang = zaan ? 'it-IT' : 'th-TH'; u.rate = .85;
+  const voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === u.lang);
+  if (voice) u.voice = voice;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
 const $ = id => document.getElementById(id);
 let d = 'TZ', engine, timer, seq = 0;
 const memo = {
@@ -38,16 +64,22 @@ function localWords() {
     };
   });
 }
-async function askAI(text, key, mine) {
+function show(text) {
+  $('out').textContent = text;
+  const za = d === 'TZ' ? text : '', src = d === 'ZT' ? $('in').value : '';
+  $('script').textContent = za.replace(/\[[^\]]*\]|-/g, '');
+  $('ipaOut').textContent = ipa(za); $('ipaIn').textContent = ipa(src);
+}
+async function askAI(text, key, mine, create) {
   if (!navigator.onLine) { $('info').textContent += ' · ออฟไลน์'; return; }
   $('info').textContent = 'กำลังแปลด้วย AI...';
   try {
-    const r = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: text, d }) });
+    const r = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: text, d, create }) });
     const j = await r.json();
     if (mine !== seq) return;
     if (!r.ok) throw new Error(j.error);
-    $('out').textContent = j.out; memo.set(key, j.out);
-    $('info').textContent = j.cached ? 'จากฐานข้อมูล' : 'แปลโดย AI · ควรตรวจทาน';
+    show(j.out); if (!j.out.includes('[')) memo.set(key, j.out);
+    $('info').textContent = j.cached ? 'จากฐานข้อมูล' : j.created ? 'สร้างคำใหม่แล้ว · รอตรวจก่อนลงพจนานุกรม' : 'แปลโดย AI · ควรตรวจทาน';
   } catch (e) {
     if (mine === seq) $('info').textContent = 'AI ใช้ไม่ได้ตอนนี้ แสดงผลจากเครื่อง';
   }
@@ -56,19 +88,24 @@ function run(forceAI) {
   clearTimeout(timer);
   const text = $('in').value.trim(), mine = ++seq;
   if (!engine) return;
-  if (!text) { $('out').textContent = ''; $('info').textContent = 'พร้อมแปล'; return; }
+  if (!text) { show(''); $('info').textContent = 'พร้อมแปล'; return; }
   const key = d + '|' + Zaan.squash(text), saved = memo.get(key), local = engine.translate(text, d);
-  $('out').textContent = saved || local.out;
+  show(saved || local.out);
   $('info').textContent = saved ? 'เคยแปลแล้ว' : local.source;
-  if (forceAI) askAI(text, key, mine);
+  // สร้างคำใหม่เฉพาะตอนกดแปลหรือ Enter กันคำที่พิมพ์ไม่จบถูกบันทึก
+  if (forceAI && !saved && !local.complete) askAI(text, key, mine, true);
   // รอให้พิมพ์จบก่อนค่อยเรียก AI เฉพาะเมื่อเครื่องแปลเองไม่ครบ
-  else if (!saved && !local.complete) timer = setTimeout(() => askAI(text, key, mine), 900);
+  else if (!saved && !local.complete) timer = setTimeout(() => askAI(text, key, mine, false), 900);
 }
 $('in').addEventListener('input', () => run(false));
 $('ai').onclick = () => run(true);
+$('in').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } });
+$('sayIn').onclick = () => speak($('in').value, d === 'ZT');
+$('sayOut').onclick = () => speak($('out').textContent, d === 'TZ');
 $('dir').onclick = () => {
   d = d === 'TZ' ? 'ZT' : 'TZ';
-  $('dir').textContent = d === 'TZ' ? 'ไทย → ซาน ⇆' : 'ซาน → ไทย ⇆';
+  $('from').textContent = d === 'TZ' ? 'ไทย' : 'ซาน';
+  $('to').textContent = d === 'TZ' ? 'ซาน' : 'ไทย';
   const out = $('out').textContent; if (out) $('in').value = out;
   run(false);
 };

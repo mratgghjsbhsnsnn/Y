@@ -1,5 +1,5 @@
-const CACHE_NAME = 'zarephia-dictionary-pwa-v6-fast';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json', './translate.html', './translator.js', './zrf-corpus.json', './icons/app-logo.jpg'];
+const CACHE_NAME = 'zarephia-dictionary-pwa-v8-svg';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json', './translate.html', './translator.js', './zarephia.woff2', './zrf-corpus.json', './icons/app-logo.jpg', './icons/app-logo.svg'];
 // ไฟล์เสริม: เก็บเท่าที่ได้ ตัวไหนพลาดไม่ทำให้ติดตั้งล้ม
 const EXTRAS = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
