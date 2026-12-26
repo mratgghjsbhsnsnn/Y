@@ -1,12 +1,11 @@
-const CACHE_NAME = 'zarephia-dictionary-pwa-v5-offline';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json'];
+const CACHE_NAME = 'zarephia-dictionary-pwa-v6-fast';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json', './translate.html', './translator.js', './zrf-corpus.json', './icons/app-logo.jpg'];
 // ไฟล์เสริม: เก็บเท่าที่ได้ ตัวไหนพลาดไม่ทำให้ติดตั้งล้ม
 const EXTRAS = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-  'https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap',
-  './icons/app-logo.png'
+  'https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap'
 ];
-const CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com', 'i.ibb.co'];
+const CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 async function precacheExtras(cache) {
   await Promise.allSettled(EXTRAS.map(async url => {
@@ -46,34 +45,16 @@ self.addEventListener('fetch', event => {
   // คำขอไป Supabase ไม่แคชที่นี่ (ข้อมูลคำเก็บใน IndexedDB แล้ว)
   if (!sameOrigin && !CDN_HOSTS.includes(url.hostname)) return;
 
-  if (req.mode === 'navigate') {
-    const network = fetch(req, {cache:'no-store'}).then(res => {
-      if (res && res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(()=>{});
-      }
-      return res;
-    });
-    const cached = () => caches.match('./index.html');
-    // เน็ตช้าเกิน 3 วินาที ให้เปิดจากแคชเลย
-    const slow = new Promise(resolve => setTimeout(resolve, 3000)).then(cached);
-    event.respondWith(
-      Promise.race([network, slow.then(res => res || network)])
-        .catch(() => cached().then(res => res || new Response('Offline', {status:503})))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then(cached => {
-      if (cached) return cached;
-      return fetch(req).then(res => {
-        if (res && (res.ok || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(()=>{});
-        }
-        return res;
-      });
-    })
-  );
+  if (sameOrigin && url.pathname.startsWith('/api/')) return;
+  // เปิดจากแคชทันที แล้วอัปเดตเบื้องหลังไว้ใช้รอบหน้า
+  const key = sameOrigin ? (url.pathname === '/' ? './index.html' : url.pathname) : req;
+  const network = fetch(req).then(async res => {
+    if (res && (res.ok || res.type === 'opaque')) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(key, res.clone());
+    }
+    return res;
+  });
+  event.waitUntil(network.catch(() => {}));
+  event.respondWith(caches.match(key).then(cached => cached || network));
 });

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แปลภาษาซาเรเฟีย</title><link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--fg:#111;--dim:#6e6e73;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--dim:#98989d}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
+main{max-width:640px;margin:auto}a,button{color:inherit;font:inherit}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:12px}
+textarea{width:100%;min-height:110px;border:0;outline:0;background:transparent;color:inherit;font:20px/1.5 inherit;resize:vertical}
+button{border:0;background:var(--card);border-radius:99px;padding:10px 18px}
+#out{font-size:22px;min-height:66px;white-space:pre-wrap}small{color:var(--dim)}
+</style></head><body><main>
+<a href="./">‹ พจนานุกรม</a>
+<h2>แปลภาษา</h2>
+<button id="dir" type="button">ไทย → ซาน ⇆</button>
+<div class="card"><textarea id="in" maxlength="300" placeholder="พิมพ์ข้อความ..."></textarea></div>
+<div class="card"><div id="out"></div><small id="info">กำลังเตรียม...</small></div>
+<p><button id="copy" type="button">คัดลอก</button> <button id="ai" type="button">ให้ AI แปล</button></p>
+</main>
+<script src="./translator.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let d = 'TZ', engine, timer, seq = 0;
+const memo = {
+  get: k => { try { return localStorage.getItem('zt:' + k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem('zt:' + k, v); } catch (e) {} }
+};
+function localWords() {
+  return new Promise(done => {
+    const req = indexedDB.open('zarephia-offline', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onerror = () => done([]);
+    req.onsuccess = () => {
+      const get = req.result.transaction('kv').objectStore('kv').get('data');
+      get.onsuccess = () => done(get.result ? get.result.words : []);
+      get.onerror = () => done([]);
+    };
+  });
+}
+async function askAI(text, key, mine) {
+  if (!navigator.onLine) { $('info').textContent += ' · ออฟไลน์'; return; }
+  $('info').textContent = 'กำลังแปลด้วย AI...';
+  try {
+    const r = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: text, d }) });
+    const j = await r.json();
+    if (mine !== seq) return;
+    if (!r.ok) throw new Error(j.error);
+    $('out').textContent = j.out; memo.set(key, j.out);
+    $('info').textContent = j.cached ? 'จากฐานข้อมูล' : 'แปลโดย AI · ควรตรวจทาน';
+  } catch (e) {
+    if (mine === seq) $('info').textContent = 'AI ใช้ไม่ได้ตอนนี้ แสดงผลจากเครื่อง';
+  }
+}
+function run(forceAI) {
+  clearTimeout(timer);
+  const text = $('in').value.trim(), mine = ++seq;
+  if (!engine) return;
+  if (!text) { $('out').textContent = ''; $('info').textContent = 'พร้อมแปล'; return; }
+  const key = d + '|' + Zaan.squash(text), saved = memo.get(key), local = engine.translate(text, d);
+  $('out').textContent = saved || local.out;
+  $('info').textContent = saved ? 'เคยแปลแล้ว' : local.source;
+  if (forceAI) askAI(text, key, mine);
+  // รอให้พิมพ์จบก่อนค่อยเรียก AI เฉพาะเมื่อเครื่องแปลเองไม่ครบ
+  else if (!saved && !local.complete) timer = setTimeout(() => askAI(text, key, mine), 900);
+}
+$('in').addEventListener('input', () => run(false));
+$('ai').onclick = () => run(true);
+$('dir').onclick = () => {
+  d = d === 'TZ' ? 'ZT' : 'TZ';
+  $('dir').textContent = d === 'TZ' ? 'ไทย → ซาน ⇆' : 'ซาน → ไทย ⇆';
+  const out = $('out').textContent; if (out) $('in').value = out;
+  run(false);
+};
+$('copy').onclick = () => navigator.clipboard.writeText($('out').textContent);
+(async () => {
+  try {
+    const corpus = await (await fetch('./zrf-corpus.json')).json();
+    engine = Zaan.create(corpus, []);          // แปลได้ทันทีด้วยคลังประโยค
+    run(false);
+    const words = await localWords();
+    if (words.length) { engine = Zaan.create(corpus, words); run(false); }
+  } catch (e) { $('info').textContent = 'โหลดคลังประโยคไม่ได้ เปิดตอนมีเน็ตหนึ่งครั้งก่อน'; }
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script></body></html>

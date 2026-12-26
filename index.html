@@ -5,14 +5,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="พจนานุกรมซาราซาค">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" type="image/jpeg" sizes="32x32" href="https://i.ibb.co/Pv1rhRH7/1791371132514.jpg">
-<link rel="icon" type="image/jpeg" sizes="192x192" href="https://i.ibb.co/Pv1rhRH7/1791371132514.jpg">
-<link rel="icon" type="image/jpeg" sizes="512x512" href="https://i.ibb.co/Pv1rhRH7/1791371132514.jpg">
-<link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/Pv1rhRH7/1791371132514.jpg">
+<link rel="icon" type="image/jpeg" sizes="32x32" href="./icons/app-logo.jpg">
+<link rel="icon" type="image/jpeg" sizes="192x192" href="./icons/app-logo.jpg">
+<link rel="icon" type="image/jpeg" sizes="512x512" href="./icons/app-logo.jpg">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/app-logo.jpg">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#ffffff"><title>พจนานุกรมฉบับซาราซาคสกุล</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><style>
 /* =====================================================================
    Liquid Glass — พจนานุกรมฉบับซาราซาคสกุล  (v3 : ลื่นขึ้น รองรับทุกเบราว์เซอร์)
 
@@ -391,14 +391,14 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 }
 
 
-</style></head><body><div class="scroll-edge" aria-hidden="true"></div><div id="loader"><div class="loader-tile"><img class="loader-logo" src="https://i.ibb.co/Pv1rhRH7/1791371132514.jpg" alt=""></div></div>
+</style></head><body><div class="scroll-edge" aria-hidden="true"></div><div id="loader" style="display:none"><div class="loader-tile"><img class="loader-logo" src="./icons/app-logo.jpg" alt=""></div></div>
 
 <div id="systemAlert" class="overlay" style="z-index:80"><div class="dialog"><div class="dialog-title">ระบบปิดปรับปรุง</div><div class="dialog-text" id="alertMessage"></div><div class="dialog-text" id="alertTime"></div></div></div>
 
 <div id="wordReader" class="fullscreen hidden"><div class="reader-panel"><div class="reader-top"><div class="reader-label">รายละเอียดคำศัพท์</div><button id="closeReaderBtn" class="reader-close" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="reader-body"><div id="readWordSpecial" class="reader-special"></div><div id="readWordNormal" class="reader-normal"></div><div id="readMeaning" class="reader-meaning"></div><div class="reader-hint">แตะปุ่มปิดเพื่อกลับสู่พจนานุกรม</div></div></div></div>
 
 <div id="userApp" class="page">
-<header class="topbar"><img id="appLogo" class="logo" src="https://i.ibb.co/Pv1rhRH7/1791371132514.jpg" alt="โลโก้"><div class="brand"><div class="brand-title">พจนานุกรมฉบับซาราซาคสกุล</div><div class="brand-sub">ค้นหาคำศัพท์ภาษาซาน</div></div><div class="header-space"></div></header>
+<header class="topbar"><img id="appLogo" class="logo" src="./icons/app-logo.jpg" alt="โลโก้"><div class="brand"><div class="brand-title">พจนานุกรมฉบับซาราซาคสกุล</div><div class="brand-sub">ค้นหาคำศัพท์ภาษาซาน</div></div><a class="header-space" href="./translate.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;font-weight:600;font-size:14px">แปล</a></header>
 <section class="hero"><div class="eyebrow">ZAREPHIA DICTIONARY</div><h1>ค้นหาคำศัพท์</h1><p>ค้นหาและเปิดดูรายละเอียดคำศัพท์ภาษาซาน</p><div class="meta-row"><div class="meta-chip"><strong id="wordCount">0</strong> คำศัพท์</div><div class="meta-chip" id="lastUpdateText">ข้อมูล ณ --/--/---- --:-- น.</div></div></section>
 <div class="search-shell"><div class="search-box"><svg class="search-icon" viewBox="0 0 24 24"><path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z"></path></svg><input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="ค้นหาคำศัพท์..."><button id="toggleLangBtn" class="lang-toggle" type="button" aria-label="สลับภาษาค้นหา"><span id="lang1" class="lang-letter">T</span><span class="swap-icon">⇆</span><span id="lang2" class="lang-letter">Z</span></button></div></div>
 <div class="section-head"><div class="section-title">คำศัพท์ล่าสุด / ผลการค้นหา</div><div class="section-count"><span id="resultCount">0</span> รายการ</div></div><main id="resultsArea" class="results"></main>
@@ -410,7 +410,6 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 <div id="passwordModal" class="overlay hidden"><div class="dialog"><div class="dialog-title">เข้าสู่ระบบควบคุม</div><div class="dialog-text">กรอกรหัสผ่านเพื่อดำเนินการต่อ</div><input id="adminPasswordInput" class="dialog-input" type="password" autocomplete="off" placeholder="รหัสผ่าน"><div class="dialog-actions"><button id="passwordCancelBtn" class="dialog-btn muted" type="button">ยกเลิก</button><button id="passwordSubmitBtn" class="dialog-btn dark" type="button">เข้าสู่ระบบ</button></div></div></div>
 <div id="noticeModal" class="overlay hidden"><div class="dialog"><div id="noticeTitle" class="dialog-title">แจ้งเตือน</div><div id="noticeMessage" class="dialog-text"></div><div class="dialog-actions"><button id="noticeCloseBtn" class="dialog-btn dark" type="button">ตกลง</button></div></div></div>
 <div id="confirmModal" class="overlay hidden"><div class="dialog"><div class="dialog-title">ยืนยัน</div><div id="confirmMessage" class="dialog-text"></div><div class="dialog-actions"><button id="confirmCancelBtn" class="dialog-btn muted" type="button">ยกเลิก</button><button id="confirmOkBtn" class="dialog-btn danger" type="button">ยืนยัน</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
         // ==========================================
         // ตั้งค่า Google Apps Script URL (วาง URL ของคุณที่นี่)
@@ -418,7 +417,18 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
         const SUPABASE_URL = 'https://uhpdxwrgjfpuwmnemcyn.supabase.co';   // Project Settings → API → Project URL
         const SUPABASE_ANON_KEY = 'sb_publishable_YM3IIIS_auuTgeXREytHrw_r61Yt1FO';                // Project Settings → API → anon public
         const ADMIN_EMAIL = 'thanakunaemsun@gmail.com';                         // อีเมลผู้ดูแลที่สร้างใน Authentication → Users
-        const sb = (window.supabase && SUPABASE_URL.indexOf('YOUR-') < 0) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+        let sb = null;
+        // โหลดไลบรารีทีหลัง หน้าจอไม่ต้องรอ
+        function loadSupabase() {
+            if (sb) return Promise.resolve();
+            return new Promise(done => {
+                const tag = document.createElement('script');
+                tag.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+                tag.onload = () => { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); done(); };
+                tag.onerror = () => { tag.remove(); done(); };
+                document.head.appendChild(tag);
+            });
+        }
 
         async function touchLastUpdate() {
             try { await sb.from('settings').upsert({ key: 'LastUpdate', value: new Date().toISOString() }, { onConflict: 'key' }); } catch (e) {}
@@ -472,7 +482,12 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 
         let localData = null; // { words, cfg }
         function showData(words, cfg) {
-            if (words !== database) { database = words; buildSearchIndex(); }
+            if (words !== database) {
+                database = words; searchIndex = [];
+                setTimeout(ensureIndex, 50); // สร้างดัชนีหลังวาดหน้าจอแล้ว
+                try { localStorage.setItem('zr-peek', JSON.stringify({ count: words.length, last: words.slice(-5) })); } catch (e) {}
+                const box = document.getElementById('searchInput'); if (box.value) renderResults(box.value);
+            }
             systemConfig = cfg;
             checkSystemStatus();
             updateUI();
@@ -490,6 +505,7 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
                     localData = await storeRun('readonly', st => st.get('data')) || null;
                     if (localData) { showData(localData.words, localData.cfg); hideLoader(); }
                 }
+                await loadSupabase();
                 if (!sb) return;
 
                 // 2) มีเน็ตค่อยเช็กว่าข้อมูลเปลี่ยนไหม เปลี่ยนจึงโหลดใหม่
@@ -650,7 +666,19 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
         }
 
         // ผลหลัก (main) เรียงตามความตรง · ผลรอง (partial) คือเจอแค่ตัวอักษรปนในคำอื่น
+        function ensureIndex() { if (searchIndex.length !== database.length) buildSearchIndex(); }
+        // วาด 5 คำล่าสุดที่จำไว้ทันที ก่อนฐานข้อมูลในเครื่องจะอ่านเสร็จ
+        function paintPeek() {
+            try {
+                const peek = JSON.parse(localStorage.getItem('zr-peek'));
+                if (!peek) return;
+                document.getElementById('wordCount').innerText = peek.count;
+                renderChunked(document.getElementById('resultsArea'), peek.last.reverse(), makeWordCard);
+            } catch (e) {}
+        }
+
         function searchWords(query) {
+            ensureIndex();
             const q = normalizeSearchText(query), plainQ = foldMarks(q);
             const raw = String(query).trim().toLowerCase();
             const synonyms = new Set([raw, 'ความ' + raw, 'การ' + raw]);
@@ -762,7 +790,8 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
         }
 
         let zarephiaFontAvailable=false;
-        window.addEventListener('load',async()=>{
+        window.addEventListener('DOMContentLoaded',async()=>{
+            paintPeek();
             zarephiaFontAvailable=await verifyZarephiaFont();
             setupEventListeners();
             fetchData();
