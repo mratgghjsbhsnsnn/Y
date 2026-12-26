@@ -21,11 +21,14 @@
       for (const [k, m] of votes[d]) lex[d].set(k, [...m].sort((x, y) => y[1] - x[1])[0][0]);
     }
     // เติมคำจากพจนานุกรม (เฉพาะความหมายสั้น ๆ ที่เป็นคำตรง ๆ) คลังประโยคมีสิทธิ์ก่อน
-    for (const w of words || []) {
+    function add(list) {
+    for (const w of list || []) {
       const senses = String(w.meaning || '').replace(/^\s*(\([^)]*\)\s*)?([ก-ฮ]{1,3}\.\s*)?/, '').split(/[,;\/]/).map(x => x.trim().replace(/\.$/, '')).filter(Boolean);
       for (const s of senses) if (s.length <= 20 && !/\s/.test(s) && !lex.TZ.has(squash(s))) lex.TZ.set(squash(s), w.word);
       if (senses[0] && !lex.ZT.has(squash(w.word))) lex.ZT.set(squash(w.word), senses[0]);
     }
+    }
+    add(words);
 
     // ตัดคำไทย: เลือกแบบที่เหลือคำไม่รู้จักน้อยสุด แล้วใช้คำน้อยสุด
     function cutThai(text) {
@@ -59,7 +62,7 @@
       return corpus.map(r => [r[col].split(/\s+/).filter(w => keys.has(squash(w))).length, r]).filter(x => x[0])
         .sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1][0] + ' = ' + x[1][1]);
     }
-    return { translate, similar, thaiWords: [...lex.TZ.keys()] };
+    return { add, translate, similar, thaiWords: [...lex.TZ.keys()] };
   }
   const api = { create, squash };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.Zaan = api;
