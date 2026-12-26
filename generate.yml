@@ -1,0 +1,19 @@
+name: generate-sentences
+on:
+  schedule:
+    - cron: '0 17 * * *'   # 17:00 UTC = เที่ยงคืนเวลาไทย
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/generate.yml']   # รันครั้งแรกตอนอัปไฟล์นี้
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/generate.js
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
