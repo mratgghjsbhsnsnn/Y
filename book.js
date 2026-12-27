@@ -13,7 +13,7 @@
   function loadSound() {
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      loading = loading || fetch('./assets/flip.wav').then(r => r.arrayBuffer()).then(a => audio.decodeAudioData(a)).then(x => { clip = x; }).catch(() => { loading = null; });
+      loading = loading || fetch('./flip.wav').then(r => r.arrayBuffer()).then(a => audio.decodeAudioData(a)).then(x => { clip = x; }).catch(() => { loading = null; });
     } catch (e) {}
   }
   function sound(cover) {
@@ -27,12 +27,12 @@
   // ===== ตั้งค่าหน้าตาหนังสือ =====
   const OPTIONS = {
     paper: { label: 'กระดาษ', ครีม: ['#f6f0df', '#1d1812'], ขาว: ['#fdfcf8', '#141414'], ซีเปีย: ['#ead9b8', '#2e1f0e'], กลางคืน: ['#24221e', '#d9d2c0'] },
-    desk: { label: 'พื้นหลัง', ถ่าน: '#14161c', ไม้: 'repeating-linear-gradient(92deg,#3b2618 0 3px,#442c1b 3px 7px,#372215 7px 12px)', สักหลาด: '#1f3a30', กรมท่า: '#1b2233' },
-    font: { label: 'ฟอนต์', ราชการ: '"Noto Serif Thai",Georgia,serif', โมเดิร์น: '"IBM Plex Sans Thai",system-ui,sans-serif', สารบรรณ: '"Sarabun",system-ui,sans-serif', ลายมือ: '"Charmonman",cursive' },
+    desk: { label: 'พื้นหลัง', ขาว: '#ffffff', ถ่าน: '#14161c', ไม้: 'repeating-linear-gradient(92deg,#3b2618 0 3px,#442c1b 3px 7px,#372215 7px 12px)', สักหลาด: '#1f3a30', กรมท่า: '#1b2233' },
+    font: { label: 'ฟอนต์', ปกติ: '"Google Sans","IBM Plex Sans Thai",sans-serif', ราชการ: '"Noto Serif Thai",Georgia,serif', โมเดิร์น: '"IBM Plex Sans Thai",system-ui,sans-serif', สารบรรณ: '"Sarabun",system-ui,sans-serif', ลายมือ: '"Charmonman",cursive' },
     scale: { label: 'ขนาด', เล็ก: 1, กลาง: 1.18, ใหญ่: 1.38 }
   };
-  const prefs = { paper: 'ครีม', desk: 'ถ่าน', font: 'ราชการ', scale: 'เล็ก' };
-  try { Object.assign(prefs, JSON.parse(localStorage.getItem('zr-book'))); } catch (e) {}
+  const prefs = { paper: 'ครีม', desk: 'ขาว', font: 'ปกติ', scale: 'เล็ก' };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem('zr-book2'))); } catch (e) {}
   const value = key => OPTIONS[key][prefs[key]] ?? Object.values(OPTIONS[key])[1];
   function applyPrefs() {
     const s = $('book').style, [paper, ink] = value('paper');
@@ -51,10 +51,10 @@
     for (const [key, group] of Object.entries(OPTIONS)) {
       const row = el('div', 'set-row'); row.append(el('span', '', group.label));
       for (const name of Object.keys(group).filter(x => x !== 'label')) {
-        const btn = el('button', prefs[key] === name ? 'on' : '', name); btn.type = 'button';
+        const btn = el('button', 'meta-chip chip-btn' + (prefs[key] === name ? ' on' : ''), name); btn.type = 'button';
         btn.onclick = () => {
           prefs[key] = name;
-          try { localStorage.setItem('zr-book', JSON.stringify(prefs)); } catch (e) {}
+          try { localStorage.setItem('zr-book2', JSON.stringify(prefs)); } catch (e) {}
           panel(); relayout();
         };
         row.append(btn);
@@ -171,7 +171,12 @@
   function open() {
     $('book').hidden = false; applyPrefs(); loadSound(); measureSize();
     if (!database.length) { $('pageNo').textContent = 'กำลังโหลดคำศัพท์ ปิดแล้วเปิดใหม่อีกครั้ง'; return; }
-    source = null; prepare(); build();
+    source = null;
+    // ถ้าพังให้บอกสาเหตุบนจอ ไม่ปล่อยให้จอว่าง
+    try {
+      if (!window.St) throw new Error('ไม่พบไฟล์ page-flip.js');
+      prepare(); build();
+    } catch (e) { $('stage').textContent = 'เปิดหนังสือไม่ได้: ' + e.message; }
   }
   function jump(letter) {
     const at = list.findIndex(x => first(x.word) === letter); if (at < 0) return;

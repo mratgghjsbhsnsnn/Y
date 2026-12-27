@@ -410,7 +410,7 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
 <button type="button" data-tab="" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>พจนานุกรม</button>
 <button type="button" data-tab="translate"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M11 5c-1 4-4 7-7 8M6 9c1 2 3 3.5 5 4M12 21l4.5-10L21 21M13.5 18h6"/></svg>แปลภาษา</button>
 <button type="button" data-tab="book"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14"/></svg>หนังสือ</button></nav>
-<div id="book" hidden><div id="stage"></div><div class="foot"><button type="button" id="closeBook" aria-label="ปิดหนังสือ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><select id="jump" aria-label="ไปยังอักษร"></select><button type="button" id="prev" aria-label="หน้าก่อน"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pageNo"></span><button type="button" id="next" aria-label="หน้าถัดไป"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" id="magnify" aria-label="แว่นขยาย"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zM15 15l6 6M10 7v6M7 10h6"/></svg></button><button type="button" id="gear" aria-label="ตั้งค่าหนังสือ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 100 4 2 2 0 000-4zM10 15a2 2 0 100 4 2 2 0 000-4z"/></svg></button></div><div id="measure" aria-hidden="true"></div><div id="lens" hidden><div id="lensView"></div><img src="./assets/magnifier.png" alt="" draggable="false"><div id="lensGrip"></div></div><div id="settings" hidden></div></div>
+<div id="book" hidden><div id="stage"></div><div class="foot topbar"><button type="button" class="meta-chip chip-btn" id="closeBook" aria-label="ปิดหนังสือ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><select id="jump" aria-label="ไปยังอักษร"></select><button type="button" class="meta-chip chip-btn" id="prev" aria-label="หน้าก่อน"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pageNo"></span><button type="button" class="meta-chip chip-btn" id="next" aria-label="หน้าถัดไป"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="meta-chip chip-btn" id="magnify" aria-label="แว่นขยาย"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zM15 15l6 6M10 7v6M7 10h6"/></svg></button><button type="button" class="meta-chip chip-btn" id="gear" aria-label="ตั้งค่าหนังสือ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 100 4 2 2 0 000-4zM10 15a2 2 0 100 4 2 2 0 000-4z"/></svg></button></div><div id="measure" aria-hidden="true"></div><div id="lens" hidden><div id="lensView"></div><img src="./magnifier.png" alt="" draggable="false"><div id="lensGrip"></div></div><div id="settings" class="dialog" hidden></div></div>
 <div id="userApp" class="page">
 <header class="topbar"><img id="appLogo" class="logo" src="data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDUxMiA1MTIiPgo8cGF0aCBkPSJNMjk2LDEzN2MyLjYsNCwzLjgsNy4yLDMsMTJjLTIuNywzLjUtNC40LDQuOC04LjcsNS45Yy0xLjUsLjItMi45LC40LTQuNCwuNWMtLjgsLjEtMS42LC4yLTIuNCwuM2MtMS43LC4yLTMuNCwuNC01LjEsLjVjLTQuNCwuNS04LjgsMS0xMy4zLDEuNmMtLjgsLjEtMS43LC4yLTIuNiwuM2MtNDAuMSw0LjgtOTEuMSwxNS4zLTExOC41LDQ3LjljLTYsNy45LTE0LDE4LjgtMTQsMjljLjMtLjMsLjMtLjMsMS44LTJjMjQuOS0yNy44LDU0LjYtMzcuNSw5MS4zLTM5LjhjMjAuOC0xLjIsNDUuMy0xLjUsNjIsMTIuOWM4LjksOSw4LjksOSw4LjksMTIuOWMuNi0uMiwxLjItLjMsMS44LS41YzEyLjItMi43LDI3LjIsMS4xLDM4LDdjMi4xLDEuNCw0LjIsMi45LDYuMiw0LjVjLjgsLjYsMS42LDEuMiwyLjUsMS45YzE0LjgsMTIuNiwxOS42LDMzLjksMjEuMiw1Mi41YzEuNywyNS45LDEuNiw1Mi43LTYuNyw3Ny42YzIyLTUuMywyMi01LjMsMjgtMTVjNy4xLTE2LjksNi4zLTM2LDYtNTRjMC0xLDAtMi0uMS0zYy0uMy0xNS44LTEuMy0zMS40LTIuOS00Ny4xYzAtLjMsMC0uMy0uMi0yYy0uMi0xLjktLjQtMy43LS41LTUuNWMtLjMtMy41LS41LTYuOS0uMy0xMC40YzQuNC0yLjksOC41LTMuMSwxMy43LTNjLjgsMCwxLjYsMCwyLjQsMGMuNywwLDEuMywwLDEuOSwwYzIuMywxOCw0LjcsMzUuOSw2LDU0YzAsLjQsMCwuNCwuMiwyLjNjNC4zLDU5LjQsNC4zLDU5LjQtMTIuMiw4MS43Yy05LjIsMTAuNC0yMS4zLDE1LjctMzUsMTdjLTQuNSwuMi05LC4zLTEzLjYsLjRjLTEuMSwwLTIuMiwwLTMuNCwwYy0xNS44LS4xLTI5LjEtNC00MC43LTE1Yy0xNS0xNS44LTE3LjUtMzgtMTcuNC01OC44YzAtMS4xLDAtMi4xLDAtMy4xYzAtOS45LC41LTE5LjcsMS4xLTI5LjVjLS40LC41LS44LDEtMS4xLDEuNWMtOC4yLDEwLTE4LjcsMTUtMzAuOSwxOC41Yy0xLDAtMiwwLTMsMGMxLjYsMjguOSwzLjksNjAuOSwyNSw4M2MtMiwzLTIsMy01LDRjLTcuMSwuNi0xMi4xLTEuMi0xOC00LjljLTE1LjktMTQuNi0yMS42LTQyLjctMjIuOS02My4zYy0uMS0zLjItLjEtNi40LS4xLTkuNmMwLTEuMiwwLTIuMywwLTMuNWMwLS41LDAtLjUsMC0yLjdjLS44LDAtMS43LDAtMi42LDBjLTMuMSwwLTYuMiwwLTkuMywuMWMtMS40LDAtMi43LDAtNC4xLDBjLTEuOSwwLTMuOCwwLTUuOCwwYy0xLjEsMC0yLjMsMC0zLjUsMGMtMi43LS4xLTIuNy0uMS0zLjctMS4xYzAtMi45LDAtNS44LC4xLTguN2MwLTEsMC0xLjksMC0yLjhjLjEtMywuMi02LC4zLTguOWMwLTIuMSwuMS00LjEsLjEtNi4yYy40LTE3LjQsLjktMzQuOSwxLjUtNTIuNGMtMjUuOCw0LjUtNTAuNiwxMS45LTY2LjksMzRjLTcuNSwxMS41LTExLDIzLjctMTIuMywzNy4zYy0uOCwyLjctLjgsMi43LTMsNC42Yy0zLjIsMS4yLTUuNSwxLjUtOC45LDEuNWMtMS4xLDAtMi4xLDAtMy4yLDBjLTMuMS0uNS0zLjctLjktNS43LTMuNGMtMi4zLTYuNy0yLjQtMTMuOS0yLjMtMjAuOWMwLTEsMC0yLDAtMy4xYy41LTI5LjQsMTEuMi01NC40LDMxLjYtNzUuN2MxMi45LTEyLjUsMjktMjEuNyw0NS43LTI4LjNjLS4zLDAtLjMsMC0yLjEtLjFjLTYuNi0uMi0xMy4yLS40LTE5LjktLjZjLTMuNC0uMS02LjgtLjMtMTAuMi0uNGMtMy45LS4xLTcuOC0uMi0xMS43LS40Yy0xLjIsMC0yLjQsMC0zLjctLjFjLTguMS0uMy0xNi4zLS44LTI0LjQtMS40YzAtNiwwLTEyLDAtMThjMiwuMSw0LC4xLDYuMSwuMmMyMi42LC44LDQ1LjIsMSw2Ny45LDFjMy44LDAsNy43LC4xLDExLjUsLjFjMjcuOCwuMSw1NS42LS4yLDgzLjItMy45Yy44LS4xLDEuNS0uMiwyLjMtLjNjMS41LS4yLDMtLjQsNC40LS42YzQuMS0uNiw3LS42LDEwLjYsMS41Wm0tNzIsNzRjMCwyMi4zLDAsNDQuNywwLDY3YzEwLjEsMCwxMC4xLDAsMTMtMmMuOS0yLjUsMS40LTQuNiwxLjgtNy4xYzMuMS0xNC43LDEwLjUtMjkuNywyMy4xLTM4LjVjMy42LTIuMyw3LjMtNC40LDExLjEtNi40Yy01LjctNy43LTExLjgtMTAuNy0yMS0xM2MtMi45LS40LTUuOS0uNS04LjgtLjdjLS40LDAtLjQsMC0yLjMtLjFjLTUuNy0uMy0xMS4yLC4yLTE2LjksLjhabTc1LDIyYzAsLjYsMCwuNi0uMSwzLjRjLS4zLDcuNS0uNywxNC41LTMuMywyMS43Yy0uNiwxLjktLjYsMS45LS42LDQuOWM1LjMtLjMsMTAuNy0uNywxNi0xYy0uMSwuNi0uMSwuNi0uNCwzLjVjLTcuMyw2My42LTcuMyw2My42LDguNiw4NS42YzQuNyw1LjEsMTEuNiw5LjcsMTguNiwxMGMuNywwLDEuNS0uMSwyLjItLjFjLjYtMS44LDEuMy0zLjcsMS45LTUuNmMuMy0xLC43LTIsMS0zLjFjMy40LTEyLjIsMy41LTI0LjgsMy40LTM3LjRjMC0uOCwwLTEuNiwwLTIuNGMtLjEtMjMuOS0xLjItNTAuNC0xOC40LTY4LjdjLTguNi04LjMtMTcuMi0xMC40LTI4LjktMTAuOFptLTI4LjcsMTEuNkMyNjIuOSwyNTIuMywyNjAsMjYyLDI1NywyNzJjLjcsLjMsMS4zLC43LDIsMWM3LjctMi45LDEzLjMtOC4yLDE3LjMtMTUuNGMyLjktNi4yLDMuMi0xMS44LDIuNy0xOC42Yy0zLjcsMC02LjEsMy4yLTguNyw1LjZaIiBmaWxsPSIjMDAwMDAwIi8+Cjwvc3ZnPg==" alt="โลโก้"><div class="brand"><div class="brand-title">พจนานุกรมฉบับซาราซาคสกุล</div><div class="brand-sub">ค้นหาคำศัพท์ภาษาซาน</div></div><div class="header-space"></div></header>
 <section class="hero"><div class="eyebrow">ZAREPHIA DICTIONARY</div><h1>ค้นหาคำศัพท์</h1><p>ค้นหาและเปิดดูรายละเอียดคำศัพท์ภาษาซาน</p><div class="meta-row"><div class="meta-chip"><strong id="wordCount">0</strong> คำศัพท์</div><div class="meta-chip" id="lastUpdateText">ข้อมูล ณ --/--/---- --:-- น.</div></div></section>
@@ -448,21 +448,35 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
             try { await sb.from('settings').upsert({ key: 'LastUpdate', value: new Date().toISOString() }, { onConflict: 'key' }); } catch (e) {}
         }
 
-        async function loadAllWords() {
-            // โหลดทีละ 6 หน้าพร้อมกัน (เดิมโหลดต่อคิวทีละหน้า)
-            const size = 1000, parallel = 6; let all = [];
-            const page = async from => {
-                const { data, error } = await sb.from('words').select('id,word,type,meaning').order('seq', { ascending: true }).range(from, from + size - 1);
-                if (error) throw error;
-                return data;
-            };
-            for (let from = 0; ; from += size * parallel) {
-                const pages = await Promise.all(Array.from({ length: parallel }, (_, i) => page(from + i * size)));
-                for (const data of pages) {
-                    for (const row of data) all.push(row);
-                    if (data.length < size) return all;
+        async function loadAllWords(onProgress) {
+            // โหลดตามช่วง seq (ไม่ใช้ offset ซึ่งช้าจนหมดเวลาเมื่อคำเกินแสน) และลองใหม่เมื่อพลาด
+            const ask = async make => {
+                for (let tries = 0; ; tries++) {
+                    const { data, error } = await make();
+                    if (!error) return data;
+                    if (tries >= 3) throw error;
+                    await new Promise(done => setTimeout(done, 700 * (tries + 1)));
                 }
-            }
+            };
+            const edge = up => ask(() => sb.from('words').select('seq').order('seq', { ascending: up }).limit(1));
+            const [lo, hi] = await Promise.all([edge(true), edge(false)]);
+            if (!lo.length) return [];
+            const windows = [], all = [];
+            for (let a = Number(lo[0].seq); a <= Number(hi[0].seq); a += 4000) windows.push(a);
+            const worker = async () => {
+                while (windows.length) {
+                    const a = windows.shift();
+                    for (let after = a - 1; ; ) {
+                        const data = await ask(() => sb.from('words').select('id,seq,word,type,meaning').gt('seq', after).lt('seq', a + 4000).order('seq', { ascending: true }).limit(1000));
+                        for (const row of data) all.push(row);
+                        if (onProgress) onProgress(all);
+                        if (data.length < 1000) break;
+                        after = data[data.length - 1].seq;
+                    }
+                }
+            };
+            await Promise.all([worker(), worker(), worker(), worker()]);
+            return all.sort((x, y) => x.seq - y.seq);
         }
 
         // State variables
@@ -532,7 +546,13 @@ html.is-admin #systemAlert{display:none!important}   /* ในหน้าแอ
                 const cfg = {};
                 (setRes.data || []).forEach(r => cfg[r.key] = r.value);
                 const same = localData && localData.words.length === countRes.count && localData.cfg.LastUpdate === cfg.LastUpdate;
-                const words = same ? localData.words : await loadAllWords();
+                let early = false;
+                const words = same ? localData.words : await loadAllWords(rows => {
+                    if (localData) return;
+                    // เปิดครั้งแรก: ให้ค้นคำชุดแรกได้เลยระหว่างที่ยังโหลดอยู่
+                    if (!early) { early = true; showData(rows.slice(), cfg); hideLoader(); }
+                    document.getElementById('wordCount').innerText = 'กำลังโหลด ' + rows.length.toLocaleString();
+                });
                 localData = { words, cfg };
                 showData(words, cfg);
                 await storeRun('readwrite', st => st.put(localData, 'data'));
@@ -1018,7 +1038,7 @@ var brands=(navigator.userAgentData&&navigator.userAgentData.brands)||[];
 var chromium=!isIOS&&(brands.some(function(b){return /Chromium|Google Chrome|Microsoft Edge/i.test(b.brand)})||(!!window.chrome&&/Chrome\//.test(ua)));
 var force=null; try{force=new URLSearchParams(location.search).get("lg")}catch(e){}
 var weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
-var LENS=force==="lens"?true:force==="frost"?false:(chromium&&!reduceTransp&&!weak&&null!=="1");
+var LENS=force==="lens"?true:force==="frost"?false:(chromium&&!reduceTransp);
 root.classList.add(LENS?"lg-lens":"lg-frost");
 
 /* ---------- เลื่อนหน้า: สลับคลาสเฉพาะตอนข้ามเส้น + มุมแสงของแถบบน (จำกัดความถี่) ---------- */
@@ -1279,6 +1299,8 @@ function guardKick(){
   g.stop=setTimeout(function(){g.on=false;cancelAnimationFrame(g.raf)},350);
 }
 function degrade(){
+  return; // คงกระจกหักเหไว้ตลอด
+
   g.on=false;cancelAnimationFrame(g.raf);
   root.classList.remove("lg-lens");root.classList.add("lg-frost");
   states.forEach(function(st){st.dead=true;cancelAnimationFrame(st.tw);ro.unobserve(st.el);setLens(st,false)});
@@ -1313,7 +1335,7 @@ function degrade(){
 })();
 </script>
 
-<script src="./translator.js"></script><script src="./tr.js"></script><script src="./vendor/page-flip.browser.js"></script><script src="./book.js"></script>
+<script src="./translator.js"></script><script src="./tr.js"></script><script src="./page-flip.js"></script><script src="./book.js"></script>
 <script>
 (function () {
   function route() {
@@ -1329,4 +1351,5 @@ function degrade(){
   addEventListener('hashchange', route); route();
 })();
 </script>
+<script src="./motion.js"></script>
 </body></html>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'zarephia-dictionary-pwa-v13-own';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json', './translate.html', './translator.js', './tr.js', './book.js', './assets/flip.wav', './assets/magnifier.png', './vendor/page-flip.browser.js', './views.css', './zarephia.woff2', './zrf-corpus.json', './icons/app-logo.jpg', './icons/app-logo.svg'];
+const CACHE_NAME = 'zarephia-dictionary-pwa-v16-spring';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json', './translate.html', './translator.js', './tr.js', './book.js', './motion.js', './flip.wav', './magnifier.png', './page-flip.js', './views.css', './zarephia.woff2', './zrf-corpus.json', './icons/app-logo.jpg', './icons/app-logo.svg'];
 // ไฟล์เสริม: เก็บเท่าที่ได้ ตัวไหนพลาดไม่ทำให้ติดตั้งล้ม
 const EXTRAS = [
   'https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;700&family=Sarabun:wght@400;700&family=Charmonman:wght@400;700&display=swap',
@@ -23,7 +23,7 @@ async function precacheExtras(cache) {
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL).then(() => precacheExtras(cache)))
+      .then(cache => Promise.allSettled(APP_SHELL.map(u => cache.add(u))).then(() => precacheExtras(cache)))
       .then(() => self.skipWaiting())
   );
 });
