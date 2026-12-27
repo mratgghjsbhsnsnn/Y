@@ -38,7 +38,9 @@
       for (let i = 0; i < marks.length - 1; i++) {
         const from = marks[i], cur = best.get(from);
         for (let j = i + 1; j < marks.length; j++) {
-          const to = marks[j], src = t.slice(from, to), out = lex.TZ.get(src);
+          const to = marks[j];
+          if (to - from > 40 && j > i + 1) break;
+          const src = t.slice(from, to), out = lex.TZ.get(src);
           if (!out && j > i + 1) continue;
           const cost = cur.cost + (out ? 1 : 100 * src.length);
           if (!best.has(to) || cost < best.get(to).cost) best.set(to, { cost, list: cur.list.concat({ src, out }) });

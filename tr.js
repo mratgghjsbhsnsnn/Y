@@ -8,106 +8,106 @@ const convert = (text, map) => text.normalize('NFC').toLowerCase().replace(/th|d
 const ipa = text => text.trim() ? '/' + text.trim().split(/\s+/).map(w => w[0] === '[' ? w : 'ˈ' + convert(w.replace(/-/g, '.'), IPA)).join(' ') + '/' : '';
 function speak(text, zaan) {
   if (!text.trim() || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(zaan ? convert(text.replace(/-/g, ''), IT) : text);
-  u.lang = zaan ? 'it-IT' : 'th-TH'; u.rate = .85;
-  const voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === u.lang);
-  if (voice) u.voice = voice;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  speechSynthesis.cancel();
+  const lang = zaan ? 'it-IT' : 'th-TH', voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === lang);
+  const said = zaan ? convert(text.replace(/-/g, ''), IT) : text;
+  // ข้อความยาวต้องแบ่งอ่านเป็นท่อน ไม่งั้นเสียงจะตัดกลางคัน
+  for (const part of said.match(/[\s\S]{1,160}(?=\s|$)|[\s\S]{1,160}/g)) {
+    const u = new SpeechSynthesisUtterance(part); u.lang = lang; u.rate = .85; if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  }
 }
-let d = 'TZ', engine, timer, seq = 0;
-const memo = {
-  get: k => { try { return localStorage.getItem('zt:' + k); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem('zt:' + k, v); } catch (e) {} }
-};
-function show(text) {
-  $('out').textContent = text;
-  const za = d === 'TZ' ? text : '', src = d === 'ZT' ? $('in').value : '';
-  $('script').textContent = za.replace(/\[[^\]]*\]|-/g, '');
-  $('ipaOut').textContent = ipa(za); $('ipaIn').textContent = ipa(src);
+let d = 'TZ', engine, corpus, used, timer, seq = 0;
+const SPLIT = /([ \t.,!?;:()"“”ฯ…]+)/; // แบ่งท่อนแต่เก็บเว้นวรรคและเครื่องหมายไว้
+const unknownIn = new Set();
+// แปลทีละบรรทัด: ตรงกับคลังประโยคทั้งบรรทัดก่อน ไม่งั้นตัดคำทีละท่อน
+function translateLine(line) {
+  if (!line.trim()) return '';
+  const whole = engine.translate(line, d);
+  if (!whole.parts.length) return whole.out;
+  const pieces = d === 'TZ' ? line.split(SPLIT) : [line];
+  return pieces.map((piece, i) => {
+    if (i % 2) return piece.replace(/[ \t]+/g, ' ');
+    if (!piece) return '';
+    const res = engine.translate(piece, d);
+    if (!res.parts.length) return res.out;
+    return res.parts.map(p => { if (p.out) return p.out; unknownIn.add(p.src); return p.src; }).join(' ');
+  }).join('').trim();
 }
-// ถามพจนานุกรมในฐานข้อมูลสด ๆ เฉพาะคำในประโยคนี้ ไม่พึ่งข้อมูลเก่าในเครื่อง
+function show() {
+  const text = $('in').value;
+  unknownIn.clear();
+  const out = text.trim() ? text.split('\n').map(translateLine).join('\n') : '';
+  const za = d === 'TZ' ? out : '';
+  // คำที่ไม่มีในพจนานุกรมไม่เอาไปแสดงเป็นอักษรซานหรือคำอ่าน
+  const known = za.replace(/[ก-๙]+/g, '…');
+  $('out').textContent = out;
+  $('script').textContent = known.replace(/-/g, '');
+  $('ipaOut').textContent = ipa(known.replace(/…/g, ''));
+  $('ipaIn').textContent = d === 'ZT' ? ipa(text) : '';
+  const miss = [...unknownIn];
+  $('info').textContent = !out ? 'พร้อมแปล' : miss.length ? 'ยังไม่มีในพจนานุกรม: ' + miss.slice(0, 8).join(', ') + (miss.length > 8 ? ` และอีก ${miss.length - 8} คำ` : '') : 'แปลครบทุกคำ';
+  return miss;
+}
+// ถามพจนานุกรมในฐานข้อมูลเฉพาะท่อนที่ยังมีคำไม่รู้จัก
 const asked = new Set();
-async function fetchExact(text) {
-  const spans = new Set();
-  for (const chunk of text.match(/[ก-๙]+/g) || []) {
+async function fetchExact(missing) {
+  const spans = new Set(), chunks = ($('in').value.match(/[ก-๙]+/g) || []).filter(c => missing.some(m => c.includes(m)));
+  for (const chunk of new Set(chunks)) {
     const cuts = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(chunk)].map(s => s.index).concat(chunk.length);
     for (let i = 0; i < cuts.length; i++)
       for (let j = i + 1; j < cuts.length && j <= i + 5; j++) spans.add(chunk.slice(cuts[i], cuts[j]));
   }
   const need = [...spans].filter(s => !asked.has(s)), found = [];
-  for (let i = 0; i < need.length; i += 60) {
-    const part = need.slice(i, i + 60);
+  const one = async part => {
     const url = 'https://uhpdxwrgjfpuwmnemcyn.supabase.co/rest/v1/words?select=word,meaning&meaning=in.(' + encodeURIComponent(part.map(s => '"' + s + '"').join(',')) + ')';
-    const r = await fetch(url, { headers: { apikey: 'sb_publishable_YM3IIIS_auuTgeXREytHrw_r61Yt1FO' }, signal: AbortSignal.timeout(5000) });
-    if (!r.ok) return false;
-    found.push(...await r.json());
-    part.forEach(s => asked.add(s));
-  }
+    const r = await fetch(url, { headers: { apikey: 'sb_publishable_YM3IIIS_auuTgeXREytHrw_r61Yt1FO' }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return;
+    found.push(...await r.json()); part.forEach(s => asked.add(s));
+  };
+  const parts = [];
+  for (let i = 0; i < need.length; i += 60) parts.push(need.slice(i, i + 60));
+  for (let i = 0; i < parts.length; i += 6) await Promise.all(parts.slice(i, i + 6).map(one));
   if (found.length) engine.add(found);
   return found.length > 0;
 }
-async function askAI(text, key, mine, create) {
-  if (!navigator.onLine) { $('info').textContent += ' · ออฟไลน์'; return; }
-  $('info').textContent = 'กำลังแปลด้วย AI...';
-  try {
-    const r = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: text, d, create }) });
-    const j = await r.json();
-    if (mine !== seq) return;
-    if (!r.ok) throw new Error(j.error);
-    show(j.out); if (!j.out.includes('[')) memo.set(key, j.out);
-    $('info').textContent = j.cached ? 'จากฐานข้อมูล' : j.created ? 'สร้างคำใหม่แล้ว · รอตรวจก่อนลงพจนานุกรม' : 'แปลโดย AI · ควรตรวจทาน';
-  } catch (e) {
-    if (mine === seq) $('info').textContent = 'AI ใช้ไม่ได้ตอนนี้ แสดงผลจากเครื่อง';
-  }
-}
-function run(forceAI) {
+function run(now) {
   clearTimeout(timer);
-  const text = $('in').value.trim(), mine = ++seq;
+  const mine = ++seq;
   if (!engine) return;
-  if (!text) { show(''); $('info').textContent = 'พร้อมแปล'; return; }
-  const key = d + '|' + Zaan.squash(text), saved = memo.get(key), local = engine.translate(text, d);
-  show(saved || local.out);
-  $('info').textContent = saved ? 'เคยแปลแล้ว' : local.source;
-  // สร้างคำใหม่เฉพาะตอนกดแปลหรือ Enter กันคำที่พิมพ์ไม่จบถูกบันทึก
-  if (!saved && !local.complete && navigator.onLine && d === 'TZ') {
-    timer = setTimeout(async () => {
-      try { await fetchExact(text); } catch (e) {}
-      if (mine !== seq) return;
-      const now = engine.translate(text, d);
-      show(now.out); $('info').textContent = now.source;
-      if (!now.complete) askAI(text, key, mine, forceAI);
-    }, forceAI ? 0 : 500);
-  }
-  else if (forceAI && !saved && !local.complete) askAI(text, key, mine, true);
-  // รอให้พิมพ์จบก่อนค่อยเรียก AI เฉพาะเมื่อเครื่องแปลเองไม่ครบ
-  else if (!saved && !local.complete) timer = setTimeout(() => askAI(text, key, mine, false), 900);
+  timer = setTimeout(async () => {
+    const miss = show();
+    if (!miss.length || d !== 'TZ' || !navigator.onLine) return;
+    try { if (await fetchExact(miss) && mine === seq) show(); } catch (e) {}
+  }, now ? 0 : Math.min(600, 80 + $('in').value.length / 20));
 }
-$('in').addEventListener('input', () => run(false));
+function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600); }
+function grow() {
+  const box = $('in');
+  $('count').textContent = box.value.length.toLocaleString() + ' ตัวอักษร';
+  box.style.height = 'auto'; box.style.height = box.scrollHeight + 'px';
+}
+function setInput(text) { $('in').value = text; grow(); run(true); }
+$('in').addEventListener('input', () => { grow(); run(false); });
 $('ai').onclick = () => run(true);
-$('in').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } });
 $('sayIn').onclick = () => speak($('in').value, d === 'ZT');
 $('sayOut').onclick = () => speak($('out').textContent, d === 'TZ');
 $('dir').onclick = () => {
+  const out = $('out').textContent;
   d = d === 'TZ' ? 'ZT' : 'TZ';
   $('from').textContent = d === 'TZ' ? 'ไทย' : 'ซาน';
   $('to').textContent = d === 'TZ' ? 'ซาน' : 'ไทย';
-  const out = $('out').textContent; if (out) $('in').value = out;
-  run(false);
+  setInput(out || $('in').value);
 };
-
-function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600); }
-const count = () => { $('count').textContent = $('in').value.length + '/300'; };
-$('in').addEventListener('input', count);
 $('copy').onclick = () => { const v = $('out').textContent; if (v) navigator.clipboard.writeText(v).then(() => toast('คัดลอกแล้ว'), () => toast('คัดลอกไม่ได้')); };
-$('paste').onclick = () => navigator.clipboard.readText().then(v => { $('in').value = v.slice(0, 300); count(); run(false); }, () => toast('กดค้างในช่องข้อความเพื่อวาง'));
-$('clear').onclick = () => { $('in').value = ''; count(); run(false); $('in').focus(); };
+$('paste').onclick = () => navigator.clipboard.readText().then(setInput, () => toast('กดค้างในช่องข้อความเพื่อวาง'));
+$('clear').onclick = () => { setInput(''); $('in').focus(); };
 $('share').onclick = () => { const text = $('out').textContent; if (!text) return; if (navigator.share) navigator.share({ text }).catch(() => {}); else $('copy').click(); };
-let corpus, used;
 window.Translator = async function () {
   try {
     corpus = corpus || await (await fetch('./zrf-corpus.json')).json();
     if (used !== database) { used = database; engine = Zaan.create(corpus, database); asked.clear(); }
-    run(false);
+    run(true);
   } catch (e) { $('info').textContent = 'โหลดคลังประโยคไม่ได้ เปิดตอนมีเน็ตหนึ่งครั้งก่อน'; }
 };
 })();

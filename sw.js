@@ -1,7 +1,8 @@
-const CACHE_NAME = 'zarephia-dictionary-pwa-v10-book';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json', './translate.html', './translator.js', './tr.js', './book.js', './views.css', './zarephia.woff2', './zrf-corpus.json', './icons/app-logo.jpg', './icons/app-logo.svg'];
+const CACHE_NAME = 'zarephia-dictionary-pwa-v13-own';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './manifest.json', './translate.html', './translator.js', './tr.js', './book.js', './assets/flip.wav', './assets/magnifier.png', './vendor/page-flip.browser.js', './views.css', './zarephia.woff2', './zrf-corpus.json', './icons/app-logo.jpg', './icons/app-logo.svg'];
 // ไฟล์เสริม: เก็บเท่าที่ได้ ตัวไหนพลาดไม่ทำให้ติดตั้งล้ม
 const EXTRAS = [
+  'https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;700&family=Sarabun:wght@400;700&family=Charmonman:wght@400;700&display=swap',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap'
 ];
